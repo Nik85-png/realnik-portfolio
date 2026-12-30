@@ -1,25 +1,30 @@
 ---
 import Layout from '../../components/Layout.astro';
 import Tag from '../../components/Tag.astro';
+import { HF } from '../../data/research-metrics.mjs';
 
 const projects = [
   {
     idx: '01',
     title: 'HF-RISK — Predicting Heart Failure Outcomes with Machine Learning',
-    desc: 'Leakage-clean ML pipeline on 2,008 patients: five models compared, 143 final predictors, SHAP-driven explainability.',
+    status: 'Manuscript planned',
+    tone: 'planned',
+    desc: `Leakage-clean ML pipeline on ${HF.zhangPatientsLabel} patients: five models compared, ${HF.predictors} final predictors, SHAP-driven explainability.`,
     tags: ['MSc Dissertation', 'Random Forest', 'XGBoost', 'SHAP', 'MIMIC-IV'],
     meta: ['2026', 'London Met', 'Clinical ML'],
-    outcome: 'Primary outcome: 6-month mortality at 0.710 AUROC on the held-out Zhang cohort and 0.599 on MIMIC-IV without retraining. The 2026 extension retrained inside MIMIC-IV with a patient-grouped split: GCS components added +0.0138 AUROC at 28 days and +0.0104 beyond an ICU-stay control at six months.',
+    outcome: `Primary outcome: 6-month mortality at ${HF.auroc6m} AUROC on the held-out Zhang cohort and ${HF.transport6m} on MIMIC-IV without retraining. The 2026 extension retrained inside MIMIC-IV with a patient-grouped split: GCS components added ${HF.gcsDelta28d} AUROC at 28 days and ${HF.gcsDeltaIcuControl} beyond an ICU-stay control at six months.`,
     href: '/hf-risk/',
     cta: 'Read',
   },
   {
     idx: '02',
-    title: 'Interactive Card Sorting — Spatial Organization & Cognitive Strategy Analysis',
+    title: 'Interactive Card Sorting — Spatial Organisation & Cognitive Strategy Analysis',
+    status: 'Active · under review before publication',
+    tone: 'active',
     desc: 'How people arrange cards on an 8×8 board — across 845 recorded trials, with an interactive viewer for retry tracing.',
     tags: ['Behavioural', 'Python', 'Interactive viewer'],
     meta: ['2026', 'London Met', 'Behavioural'],
-    outcome: 'Organised layouts correlated with completion; strategy quality added explanatory power beyond time-on-task. Live explorer for retry tracing.',
+    outcome: 'Organised layouts correlated with completion; strategy quality added explanatory power beyond time-on-task. The study is still active and its analysis is under review before publication. Live explorer for retry tracing.',
     href: '/cards-analysis/',
     cta: 'Open',
   },
@@ -72,8 +77,8 @@ const schema = {
     <p class="eyebrow" data-reveal>Projects</p>
     <h1 data-reveal="1">Selected <em>work.</em></h1>
     <p class="deck" data-reveal="2">
-      A short, honest list. Two projects, both finished, both documented
-      end to end — including the parts that didn't work.
+      A short, honest list. One finished dissertation and one active study,
+      both documented end to end — including the parts that didn't work.
     </p>
   </header>
 
@@ -103,6 +108,7 @@ const schema = {
         >
           <span class="proj-idx" aria-hidden="true">{p.idx}</span>
           <div class="proj-main">
+            <p class:list={['proj-status', `tone-${p.tone}`]}><span class="status-dot" aria-hidden="true"></span>{p.status}</p>
             <h3>{p.title}</h3>
             <p class="proj-desc">{p.desc}</p>
             <Tag tags={p.tags} />
@@ -130,11 +136,11 @@ const schema = {
           its limits.
         </p>
         <p>
-          More is coming: the MIMIC-IV transport and GCS work is being
-          written up as a manuscript, the card-sorting study is heading
-          for its own write-up, plus the day-job analytics that pays the
-          rent. I'd rather publish four honest pieces than forty polished
-          claims.
+          More is coming. The HF-RISK MIMIC-IV transport and GCS work is
+          planned for a preprint ahead of journal peer review, and the
+          card-sorting study is still active — its analysis is under
+          review before publication. I'd rather publish a few honest
+          pieces than forty polished claims.
         </p>
       </div>
     </div>
@@ -240,6 +246,31 @@ const schema = {
     font-family: var(--font-display);
     font-size: 15px;
     color: var(--fg-muted);
+  }
+
+  .proj-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--theme-primary);
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--theme-primary);
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--theme-primary) 20%, transparent);
+  }
+
+  .proj-status.tone-active { color: var(--theme-complementary); }
+  .proj-status.tone-active .status-dot {
+    background: var(--theme-complementary);
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--theme-complementary) 20%, transparent);
   }
 
   .proj-main h3 {

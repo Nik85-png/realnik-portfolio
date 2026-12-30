@@ -37,6 +37,7 @@ npm run preview  # serve the production build locally
 npm test                          # smoke suite (routes, assets, contact-API guards)
 node scripts/verify-web-model.mjs # re-checks the in-browser model against XGBoost
 node scripts/check-live.mjs       # checks the deployed site (needs it to be up)
+node scripts/generate-cv.mjs      # rebuilds public/cv/nikunj-prajapati-cv.pdf
 ```
 
 ## Deploy
@@ -59,8 +60,8 @@ src/pages/        # routes (Astro)
 src/components/   # Layout, Nav, Footer, ProjectShowcase, …
 src/scripts/      # client scripts (theme, reveal, count-up, hf-risk-model, …)
 src/styles/       # global.css, fonts.css
-public/           # static assets: hf-risk charts, Card Lab data, CV pdf, fonts
+public/           # static assets: hf-risk charts, Card Lab data, CV pdf, fonts, vendor/plotly
 scripts/          # node checks: smoke-test, verify-web-model, check-live, …
 server.mjs        # production server (static + /api/contact)
-lib/contact-core.mjs  # contact endpoint logic (shared with Netlify function)
+lib/contact-core.mjs  # contact endpoint logic (imported by server.mjs)
 ```

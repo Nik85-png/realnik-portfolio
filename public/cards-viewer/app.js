@@ -26,9 +26,9 @@
 
 const analysisDefinitions = {
     1: { title: 'Successful Clean Patterns (Many Moves)', explanation: 'Successful participants with many exploratory moves while keeping structure.' },
-    2: { title: 'Failed Messy Patterns (Few Moves)', explanation: 'Failed trials where organization breaks down early.' },
+    2: { title: 'Failed Messy Patterns (Few Moves)', explanation: 'Failed trials where organisation breaks down early.' },
     3: { title: 'All Successful Trials', explanation: 'All success outcomes to compare multiple winning paths.' },
-    4: { title: 'In-Trial Progression (Early vs Late)', explanation: 'Shows the strongest within-trial shifts: trials that became more organized versus trials that became less organized. Blue border = early moves, orange border = late moves.' },
+    4: { title: 'In-Trial Progression (Early vs Late)', explanation: 'Shows the strongest within-trial shifts: trials that became more organised versus trials that became less organised. Blue border = early moves, orange border = late moves.' },
     5: { title: 'Opening Strategies (First 5 Moves)', explanation: 'First moves that shape final outcomes.' },
     6: { title: 'Repeated Attempts and Success Recovery', explanation: 'Only participants with multiple usable trials are shown, so retry/progression comparisons are meaningful. Mixed participants have both failed and successful attempts.' },
     7: { title: 'Extreme Cases by Outcome', explanation: 'Cleanest and messiest successful trials plus cleanest and messiest failed trials.' },
@@ -167,8 +167,9 @@ function renderTrialSelect() {
             currentAnalysis().id === 6
                 ? ` | mess ${typeof trial.messiness_score === 'number' ? trial.messiness_score.toFixed(2) : 'N/A'}`
                 : '';
+        // Older rows in the dataset use US spelling; show the site's British spelling.
         const progressionTag = currentAnalysis().id === 4
-            ? ` | ${trial.progression_label || 'Progression case'}${typeof trial.progression_delta === 'number' ? ` (${trial.progression_delta > 0 ? '+' : ''}${trial.progression_delta.toFixed(2)})` : ''}`
+            ? ` | ${String(trial.progression_label || 'Progression case').replace('organized', 'organised')}${typeof trial.progression_delta === 'number' ? ` (${trial.progression_delta > 0 ? '+' : ''}${trial.progression_delta.toFixed(2)})` : ''}`
             : '';
         const extremeTag = currentAnalysis().id === 7 && trial.extreme_label ? ` | ${trial.extreme_label}` : '';
         const speedTag = currentAnalysis().id === 8 && trial.speed_label ? ` | ${trial.speed_label}` : '';
@@ -438,7 +439,7 @@ function progressionCases(trials, limitPerSide = 12) {
         .sort((a, b) => a.delta - b.delta)
         .slice(0, limitPerSide)
         .map(({ trial, delta }) => withTrialMeta(trial, {
-            progression_label: 'Became more organized',
+            progression_label: 'Became more organised',
             progression_delta: Number(delta.toFixed(3))
         }));
     const deteriorated = enriched
@@ -446,7 +447,7 @@ function progressionCases(trials, limitPerSide = 12) {
         .sort((a, b) => b.delta - a.delta)
         .slice(0, limitPerSide)
         .map(({ trial, delta }) => withTrialMeta(trial, {
-            progression_label: 'Became less organized',
+            progression_label: 'Became less organised',
             progression_delta: Number(delta.toFixed(3))
         }));
     return improved.concat(deteriorated);
@@ -735,6 +736,21 @@ function bindControls() {
             togglePlayback();
         }
     };
+
+    // Modal keyboard behaviour: Escape closes, Tab stays inside the dialog.
+    document.addEventListener('keydown', (e) => {
+        const overlay = $('trialPickerOverlay');
+        if (!overlay || overlay.classList.contains('hidden')) return;
+        if (e.key === 'Escape') { e.preventDefault(); closeTrialPicker(); return; }
+        if (e.key !== 'Tab') return;
+        const focusables = Array.from(overlay.querySelectorAll('button, input, select, textarea, a[href]'))
+            .filter((el) => !el.disabled && el.offsetParent !== null);
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
 }
 
 function renderCharts() {
@@ -944,6 +960,7 @@ function renderOutcomeFilter() {
 let _pickerFilter = 'all';
 let _pickerSearch = '';
 let _pickerChecked = new Set();
+let _pickerLastFocus = null;
 
 function openTrialPicker() {
     _pickerFilter = 'all';
@@ -953,13 +970,21 @@ function openTrialPicker() {
         : new Set((currentAnalysis().trials || []).map((t) => trialIdKey(t)));
     const overlay = $('trialPickerOverlay');
     if (!overlay) return;
+    _pickerLastFocus = document.activeElement;
     overlay.classList.remove('hidden');
+    overlay.setAttribute('aria-hidden', 'false');
     _renderPickerContent();
+    const focusTarget = $('closePickerBtn') || overlay.querySelector('button, input, select, textarea, a[href]');
+    if (focusTarget) focusTarget.focus();
 }
 
 function closeTrialPicker() {
     const overlay = $('trialPickerOverlay');
-    if (overlay) overlay.classList.add('hidden');
+    if (!overlay || overlay.classList.contains('hidden')) return;
+    overlay.classList.add('hidden');
+    overlay.setAttribute('aria-hidden', 'true');
+    if (_pickerLastFocus && typeof _pickerLastFocus.focus === 'function') _pickerLastFocus.focus();
+    _pickerLastFocus = null;
 }
 
 function _pickerPool() {

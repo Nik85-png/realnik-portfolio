@@ -8,6 +8,7 @@
 // Contact posts are always spam-shaped, so the test never sends real email.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 
 let passed = 0;
@@ -100,6 +101,28 @@ for (const [header, want] of [
 }
 check('X-Frame-Options is not DENY (the Card Lab page frames /cards-viewer/)', html.headers.get('x-frame-options') !== 'DENY');
 check('404 responses carry the headers too', (await probe('/no-such-page')).headers.get('x-content-type-options') === 'nosniff');
+check('content security policy allows only this origin', /default-src 'self'/.test(html.headers.get('content-security-policy') || '') && !/https?:/.test(html.headers.get('content-security-policy') || ''), html.headers.get('content-security-policy') || '(absent)');
+check('HSTS is set', /max-age=31536000/.test(html.headers.get('strict-transport-security') || ''), html.headers.get('strict-transport-security') || '(absent)');
+check('permissions policy is set', /camera=\(\)/.test(html.headers.get('permissions-policy') || ''), html.headers.get('permissions-policy') || '(absent)');
+
+console.log('--- bad paths and no-JS fallbacks ---');
+const rawStatus = await new Promise((resolve) => {
+  const req = http.get({ host: '127.0.0.1', port: 4571, path: '/%E0%A4%A' }, (res) => {
+    res.resume();
+    resolve(res.statusCode);
+  });
+  req.on('error', () => resolve(0));
+});
+check('malformed percent-escape returns 400 instead of crashing', rawStatus === 400, `status=${rawStatus}`);
+check('server still answers after the malformed request', (await probe('/')).status === 200);
+check('stat strip shows its real values before JS runs', /data-count="2008"[^>]*>2,008</.test(html.body) && /data-count="0\.71"[^>]*>0\.710</.test(html.body));
+check('contact form has a no-JS action', /<form[^>]*action="\/api\/contact"[^>]*method="post"/.test(html.body));
+const formRes = await fetch(`${base}/api/contact`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+  body: 'name=x&email=x%40y.com&message=hi&_gotcha=bot',
+});
+check('no-JS form submit gets a readable HTML result', formRes.status === 200 && /Message sent/.test(await formRes.text()), `status=${formRes.status}`);
 
 console.log('--- 404 and sitemap ---');
 const nf = await probe('/no-such-page');
@@ -127,7 +150,9 @@ check('honeypot is present, untabbable and aria-hidden', /class="form-honey" ari
 check('the info page form has the honeypot too', /name="_gotcha"/.test((await probe('/info/')).body));
 check('fonts are self-hosted', !/fonts\.(googleapis|gstatic)\.com/.test(home.body) && fs.existsSync('dist/fonts'));
 check('first-screen fonts are preloaded', (home.body.match(/rel="preload"/g) || []).length === 2);
-check('the standalone viewer uses the local fonts too', /href="\/fonts\/fonts\.css"/.test(fs.readFileSync('dist/cards-viewer/index.html', 'utf8')));
+const viewerHtml = fs.readFileSync('dist/cards-viewer/index.html', 'utf8');
+check('the standalone viewer uses the local fonts too', /href="\/fonts\/fonts\.css"/.test(viewerHtml));
+check('the standalone viewer is noindex and self-hosts Plotly', /name="robots" content="noindex/.test(viewerHtml) && /src="\/vendor\/plotly-2\.27\.0\.min\.js"/.test(viewerHtml) && !/cdn\.plot\.ly/.test(viewerHtml) && fs.existsSync('dist/vendor/plotly-2.27.0.min.js'));
 const strayFonts = [];
 for (const f of ['dist/index.html', 'dist/info/index.html', 'dist/projects/index.html', 'dist/hf-risk/index.html', 'dist/cards-analysis/index.html', 'dist/404.html', 'dist/cards-viewer/index.html']) {
   if (/fonts\.(googleapis|gstatic)\.com/.test(fs.readFileSync(f, 'utf8'))) strayFonts.push(f);

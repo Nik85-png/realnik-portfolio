@@ -1,9 +1,9 @@
 // Heroku web dyno: serve the static build in dist/ and run the contact
 // API at POST /api/contact. The contact logic itself lives in
-// lib/contact-core.mjs so the Netlify function cannot drift away from it.
+// lib/contact-core.mjs so it can be tested without booting this server.
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
-import { extname, join, normalize } from 'node:path';
+import { extname, join, normalize, sep } from 'node:path';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
 import { handleContact } from './lib/contact-core.mjs';
 
@@ -46,6 +46,26 @@ const sendJson = (res, status, payload, extraHeaders = {}) => {
   res.end(body);
 };
 
+const escapeHtml = (s) =>
+  String(s ?? '').replace(/[&<>"']/g, (ch) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch] ?? ch),
+  );
+
+// Plain HTML answer for a no-JavaScript form submit.
+function sendFormResult(res, status, ok) {
+  const title = ok ? 'Message sent' : 'Message not sent';
+  const message = ok
+    ? 'Thanks — your message was sent. I will reply within 48 hours.'
+    : 'Something went wrong — please email me directly at prajapatinick85@gmail.com.';
+  const html = `<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>${title} — Nikunj Prajapati</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F2EFE8;color:#111416;font-family:ui-monospace,monospace;padding:24px}main{max-width:34rem;border:1px solid #c9c4b8;border-radius:8px;padding:32px;background:#fbfaf7}h1{font-size:1.4rem;margin:0 0 12px}p{margin:0 0 20px;line-height:1.6}a{color:#0f766e}</style>
+</head><body><main><h1>${title}</h1><p>${escapeHtml(message)}</p><p><a href="/#contact">Back to the site</a></p></main></body></html>`;
+  res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', ...SECURITY_HEADERS });
+  res.end(html);
+}
+
 // ---------- compression ----------
 function pickEncoding(acceptEncoding) {
   const header = (acceptEncoding || '').toLowerCase();
@@ -86,6 +106,13 @@ const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'X-Frame-Options': 'SAMEORIGIN',
+  // Every asset is served from this origin (fonts and Plotly are self-hosted).
+  // 'unsafe-inline' stays for the small inline theme/contact scripts and
+  // style attributes that Astro emits; no third-party source is allowed.
+  'Content-Security-Policy':
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
 };
 
 // ---------- contact endpoint ----------
@@ -94,18 +121,35 @@ async function onContact(req, res, rawBody) {
   const ip = (typeof forwarded === 'string' ? forwarded.split(',')[0] : '') ||
     req.socket.remoteAddress;
 
+  // A browser with JavaScript disabled posts the form as urlencoded fields.
+  const contentType = String(req.headers['content-type'] || '').toLowerCase();
+  const isForm = contentType.startsWith('application/x-www-form-urlencoded');
+  const payload = isForm
+    ? Object.fromEntries(new URLSearchParams(rawBody).entries())
+    : rawBody;
+
   const { status, body } = await handleContact({
-    payload: rawBody,
+    payload,
     origin: req.headers.origin,
     ip: ip.trim(),
   });
 
+  if (isForm) return sendFormResult(res, status, status === 200 && Boolean(body?.ok));
   return sendJson(res, status, body, SECURITY_HEADERS);
 }
 
 // ---------- static server ----------
 const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, `http://${req.headers.host}`);
+  // A malformed percent-escape in the request path must never crash the dyno.
+  let url;
+  let pathname;
+  try {
+    url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+    pathname = decodeURIComponent(url.pathname);
+  } catch {
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8', ...SECURITY_HEADERS });
+    return res.end('Bad request');
+  }
 
   if (url.pathname === '/api/contact') {
     if (req.method !== 'POST') return sendJson(res, 405, { error: 'Method not allowed' }, SECURITY_HEADERS);
@@ -124,12 +168,12 @@ const server = http.createServer(async (req, res) => {
   }
 
   const headOnly = req.method === 'HEAD';
-  const pathname = decodeURIComponent(url.pathname);
 
   try {
     // /info -> /info/index.html (Astro directory format)
-    let filePath = normalize(join(DIST, pathname));
-    if (!filePath.startsWith(normalize(DIST))) {
+    const distRoot = normalize(DIST);
+    let filePath = normalize(join(distRoot, pathname));
+    if (filePath !== distRoot && !filePath.startsWith(distRoot + sep)) {
       res.writeHead(403, SECURITY_HEADERS);
       return res.end('Forbidden');
     }

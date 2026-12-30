@@ -65,6 +65,9 @@ for (const [header, want] of [
 ]) {
   check(`${header} is set`, home.headers.get(header) === want, home.headers.get(header) || '(absent)');
 }
+check('content security policy is set', /default-src 'self'/.test(home.headers.get('content-security-policy') || ''), home.headers.get('content-security-policy') || '(absent)');
+check('permissions policy is set', /camera=\(\)/.test(home.headers.get('permissions-policy') || ''), home.headers.get('permissions-policy') || '(absent)');
+check('HSTS is set', /max-age=/.test(home.headers.get('strict-transport-security') || ''), home.headers.get('strict-transport-security') || '(absent)');
 
 console.log('--- robots, sitemap, 404 ---');
 const robots = await get('/robots.txt');
@@ -75,7 +78,7 @@ const childName = (sitemap.body.match(/sitemap-\d+\.xml/) || [])[0];
 if (childName) {
   const child = await get('/' + childName);
   const locs = (child.body.match(/<loc>/g) || []).length;
-  check('sitemap lists the five pages', locs === 5, `${locs} urls`);
+  check('sitemap lists the six pages', locs === 6, `${locs} urls`);
 }
 const missing = await get('/this-page-does-not-exist');
 check('unknown URL serves the designed 404', missing.status === 404 && /This page isn't/.test(missing.body), `status=${missing.status}`);
@@ -86,12 +89,14 @@ const font = await get('/fonts/dm-mono-normal-400-latin.woff2');
 check('a font file is served from our own origin', font.status === 200 && font.decoded > 1000, `status=${font.status}, ${(font.decoded / 1024).toFixed(1)} KB`);
 
 console.log('--- pages and the embedded viewer ---');
-for (const p of ['/info/', '/projects/', '/hf-risk/', '/cards-analysis/']) {
+for (const p of ['/info/', '/projects/', '/hf-risk/', '/hf-risk/tool/', '/cards-analysis/']) {
   const r = await get(p);
   check(`${p} returns 200 with a main landmark`, r.status === 200 && /<main[^>]*id="main"/.test(r.body), `status=${r.status}`);
 }
 const viewer = await get('/cards-viewer/index.html');
 check('the viewer uses the local font stylesheet', /href="\/fonts\/fonts\.css"/.test(viewer.body));
+check('the viewer is noindex', /name="robots" content="noindex/.test(viewer.body));
+check('the viewer serves Plotly from this site', /src="\/vendor\/plotly-2\.27\.0\.min\.js"/.test(viewer.body) && !/cdn\.plot\.ly/.test(viewer.body));
 
 console.log('--- contact endpoint (spam-shaped only, no real email) ---');
 async function post(body, origin = ORIGIN) {

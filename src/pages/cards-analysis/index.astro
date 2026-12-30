@@ -1,5 +1,6 @@
 ---
 import Layout from '../../components/Layout.astro';
+import { CARDS } from '../../data/research-metrics.mjs';
 
 const email = 'prajapatinick85@gmail.com';
 
@@ -8,9 +9,10 @@ const SITE = 'https://realnik.co.uk';
 const schema = {
   '@type': 'CreativeWork',
   '@id': `${SITE}/cards-analysis/#work`,
-  name: 'Interactive Card Sorting — Spatial Organization & Cognitive Strategy',
+  name: 'Interactive Card Sorting — Spatial Organisation & Cognitive Strategy',
   description:
-    'A behavioural psychology data project analysing 845 recorded card-sorting trials on an 8×8 board. Spatial organisation predicted completion better than time on task, and blank cards acted as scaffolding; the interactive viewer exposes nine analysis modes.',
+    `A behavioural psychology data project analysing ${CARDS.trials} recorded card-sorting trials on an 8×8 board. Spatial organisation predicted completion better than time on task, and blank cards acted as scaffolding; the interactive viewer exposes nine analysis modes.`,
+  dateModified: '2026-12-30',
   url: `${SITE}/cards-analysis/`,
   inLanguage: 'en-GB',
   creator: { '@id': `${SITE}/#person` },
@@ -33,7 +35,7 @@ const schema = {
 
 <Layout
   title="Card Sorting & Cognitive Strategy Analysis"
-  description="845 recorded trials of spatial card sorting on an 8×8 board. Interactive analysis viewer with nine views, retry tracing, and statistics."
+  description={`${CARDS.trials} recorded trials of spatial card sorting on an 8×8 board. Interactive analysis viewer with nine views, retry tracing, and statistics.`}
   keywords={[
     'card sorting psychology project',
     'card sorting experiment analysis',
@@ -52,12 +54,14 @@ const schema = {
       <span>Behavioural analysis</span>
       <span aria-hidden="true">/</span>
       <span>2026</span>
+      <span aria-hidden="true">/</span>
+      <span class="status-note">Active study · under review before publication</span>
     </div>
     <h1 data-reveal="1">Interactive Card Sorting <em>Analysis.</em></h1>
     <p class="deck" data-reveal="2">
       Given KQJ blank cards and an 8×8 board, how do people arrange
       what matters — and what does the mess reveal about strategy?
-      845 recorded trials, nine analysis views, one honest read.
+      {CARDS.trials} recorded trials, nine analysis views, one honest read.
     </p>
 
     <dl class="cards-meta" data-reveal="3">
@@ -65,6 +69,7 @@ const schema = {
       <div><dt>Artifact</dt><dd>Interactive analysis viewer with 9 analysis modes</dd></div>
       <div><dt>Focus</dt><dd>Participant trials, messiness, blank-card scaffolding</dd></div>
       <div><dt>Stack</dt><dd>Vanilla JavaScript, Plotly, static JSON data</dd></div>
+      <div><dt>Status</dt><dd>Active — analysis under review before publication</dd></div>
     </dl>
   </header>
 
@@ -91,8 +96,8 @@ const schema = {
     <div class="cards-note">
       <article data-reveal>
         <p class="note-k">Dataset</p>
-        <h3>845 trials</h3>
-        <p>Every recorded attempt, cleaned to 714 usable trials — the messiness is part of the signal, not noise to discard.</p>
+        <h3>{CARDS.trials} trials</h3>
+        <p>Every recorded attempt, cleaned to {CARDS.usable} usable trials — the messiness is part of the signal, not noise to discard.</p>
       </article>
       <article data-reveal="1">
         <p class="note-k">Viewer</p>
@@ -189,11 +194,15 @@ const schema = {
 
   .cards-meta {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
     gap: 18px 32px;
     margin: 40px 0 0;
     padding-top: 24px;
     border-top: 1px solid var(--rule-soft);
+  }
+
+  .status-note {
+    color: var(--theme-primary);
   }
 
   .cards-meta div { margin: 0; }

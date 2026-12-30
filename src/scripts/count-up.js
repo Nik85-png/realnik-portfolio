@@ -2,10 +2,22 @@
 // animates the integer value (and optional decimals via data-decimals)
 // when the element scrolls into view.
 (function () {
-  const els = document.querySelectorAll('[data-count]');
-  if (!els.length) return;
+  const all = Array.from(document.querySelectorAll('[data-count]'));
+  if (!all.length) return;
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const format = (value, decimals, prefix, suffix) =>
+    prefix + value.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix;
+
+  // The markup already carries the true value, so the page is correct without
+  // JS. Only animate elements whose initial text is zero; anything else would
+  // visibly jump from the real number down to zero and back up.
+  const els = all.filter((el) => {
+    const initial = (el.textContent || '').trim().replace(/,/g, '');
+    return initial === '' || Math.abs(parseFloat(initial)) < 1e-9;
+  });
+  if (!els.length) return;
 
   function animate(el) {
     const target = parseFloat(el.getAttribute('data-count'));
@@ -14,7 +26,7 @@
     const suffix = el.getAttribute('data-suffix') || '';
 
     if (reduced || isNaN(target)) {
-      el.textContent = prefix + target.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix;
+      el.textContent = format(target, decimals, prefix, suffix);
       return;
     }
 
@@ -25,11 +37,7 @@
       const t = Math.min(1, (now - start) / duration);
       // easeOutCubic
       const eased = 1 - Math.pow(1 - t, 3);
-      const value = target * eased;
-      el.textContent =
-        prefix +
-        value.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) +
-        suffix;
+      el.textContent = format(target * eased, decimals, prefix, suffix);
       if (t < 1) requestAnimationFrame(tick);
     }
 

@@ -12,6 +12,7 @@
  */
 import Layout from '../../../components/Layout.astro';
 import SectionHeadInline from '../../../components/SectionHeadInline.astro';
+import { HF } from '../../../data/research-metrics.mjs';
 
 const CASE_URL = '/hf-risk/';
 const GITHUB_URL = 'https://github.com/Nik85-png/hf-risk-heart-failure-ml';
@@ -21,8 +22,8 @@ const MODEL_URL = '/data/hf-risk-models.json';
 // these three features. Both numbers below were reproduced locally from
 // scripts/09_mimic_native_gcs_retrain.py and match results/mimic_gcs_run_log.md.
 const arms = [
-  { key: 'baseline', label: 'Without GCS', features: 34, auroc: '0.8266', auprc: '0.6369', brier: '0.1174', ece: '0.0157' },
-  { key: 'with_gcs', label: 'With GCS', features: 37, auroc: '0.8352', auprc: '0.6678', brier: '0.1122', ece: '0.0112' },
+  { key: 'baseline', label: 'Without GCS', features: 34, auroc: HF.gcsBaseline6m, auprc: '0.6369', brier: '0.1174', ece: '0.0157' },
+  { key: 'with_gcs', label: 'With GCS', features: 37, auroc: HF.gcsWith6m, auprc: '0.6678', brier: '0.1122', ece: '0.0112' },
 ];
 
 // Every one of the 37 inputs the model uses is on this page. Nothing is filled
@@ -112,6 +113,8 @@ const limits = [
   description="A leakage-audited MIMIC-IV heart-failure model that runs entirely in your browser: compare 6-month mortality predictions with and without the Glasgow Coma Scale components, on 37 transparent inputs, with real holdout calibration."
   ogType="article"
   ogImage="/hf-risk/assets/shap_bar_icu_only.png"
+  ogImageWidth={1287}
+  ogImageHeight={765}
   keywords={[
     'heart failure risk calculator',
     'Glasgow Coma Scale mortality prediction',
@@ -162,25 +165,25 @@ const limits = [
       <dl class="hero-meta" data-reveal="3">
         <div><dt>Cohort</dt><dd>MIMIC-IV heart-failure admissions</dd></div>
         <div><dt>Split</dt><dd>Patient-grouped 80/20, seed 17</dd></div>
-        <div><dt>Holdout</dt><dd>8,749 admissions · 1,830 deaths (20.9%)</dd></div>
+        <div><dt>Holdout</dt><dd>{HF.holdoutLabel} admissions · {HF.holdoutDeathsLabel} deaths (20.9%)</dd></div>
         <div><dt>Outcome</dt><dd>Death within 6 months of the discharge date</dd></div>
       </dl>
 
       <div class="stat-strip" data-reveal="4" role="list">
         <div class="stat" role="listitem">
-          <p class="k" data-count="42990">0</p>
-          <p class="lbl">Admissions</p><p class="sub">18,890 patients · 8,006 with more than one</p>
+          <p class="k" data-count={HF.mimicAdmissions}>{HF.mimicAdmissionsLabel}</p>
+          <p class="lbl">Admissions</p><p class="sub">{HF.mimicPatientsLabel} patients · 8,006 with more than one</p>
         </div>
         <div class="stat" role="listitem">
-          <p class="k" data-count="0.8086" data-decimals="4">0</p>
-          <p class="lbl">Mean AUROC at 6 months</p><p class="sub">0.8266 without GCS · 0.8352 with GCS</p>
+          <p class="k" data-count={HF.gcsWith6m} data-decimals="4">{HF.gcsWith6m}</p>
+          <p class="lbl">AUROC at 6 months, with GCS</p><p class="sub">{HF.gcsBaseline6m} without GCS · holdout n={HF.holdoutLabel}</p>
         </div>
         <div class="stat" role="listitem">
-          <p class="k" data-count="0.0086" data-decimals="4" data-prefix="+">0</p>
+          <p class="k" data-count="0.0086" data-decimals="4" data-prefix="+">{HF.gcsDelta6m}</p>
           <p class="lbl">Paired AUROC gain from GCS</p><p class="sub">95% CI 0.0054–0.0120</p>
         </div>
         <div class="stat" role="listitem">
-          <p class="k" data-count="0.0112" data-decimals="4">0</p>
+          <p class="k" data-count="0.0112" data-decimals="4">0.0112</p>
           <p class="lbl">Calibration error, with GCS</p><p class="sub">Brier 0.1122 on the holdout</p>
         </div>
       </div>

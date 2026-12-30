@@ -1,6 +1,7 @@
 ---
 import Layout from '../../components/Layout.astro';
 import SectionHeadInline from '../../components/SectionHeadInline.astro';
+import { HF } from '../../data/research-metrics.mjs';
 
 const CASE_URL = '/hf-risk/';
 const CASE_STORY_URL = '/hf-risk/tool/';
@@ -8,26 +9,26 @@ const GITHUB_URL = 'https://github.com/Nik85-png/hf-risk-heart-failure-ml';
 
 // Hero stat strip data - ALL numbers post-audit
 const heroStats = [
-  { count: 2008, label: 'Zhang patients', subtitle: 'Heart-failure clinical records, Sichuan, China 2016–2019' },
-  { count: 42990, label: 'MIMIC-IV admissions', subtitle: 'External transport set' },
-  { count: 4, label: 'Outcomes', subtitle: '28-day mortality, 3-month mortality, 6-month mortality, 6-month readmission' },
-  { count: 143, label: 'Clinical measurements', subtitle: 'After leakage audit removal' },
+  { count: HF.zhangPatients, label: 'Zhang patients', subtitle: 'Heart-failure clinical records, Sichuan, China 2016–2019' },
+  { count: HF.mimicAdmissions, label: 'MIMIC-IV admissions', subtitle: 'External transport set' },
+  { count: HF.outcomes, label: 'Outcomes', subtitle: '28-day mortality, 3-month mortality, 6-month mortality, 6-month readmission' },
+  { count: HF.predictors, label: 'Clinical measurements', subtitle: 'After leakage audit removal' },
 ];
 
 // Results - post-audit numbers only (no 0.819, 0.889, 0.922)
 const results = [
-  { value: '0.781', label: '28-day mortality', model: 'Random Forest' },
-  { value: '0.839', label: '3-month mortality', model: 'Random Forest' },
-  { value: '0.710', label: '6-month mortality', model: 'XGBoost' },
-  { value: '0.650', label: '6-month readmission', model: 'XGBoost' },
+  { value: HF.auroc28d, label: '28-day mortality', model: 'Random Forest' },
+  { value: HF.auroc3m, label: '3-month mortality', model: 'Random Forest' },
+  { value: HF.auroc6m, label: '6-month mortality', model: 'XGBoost' },
+  { value: HF.aurocReadmit, label: '6-month readmission', model: 'XGBoost' },
 ];
 
 // Audit data - verified post-audit numbers
 const auditRows = [
-  { horizon: '6-month mortality (primary)', before: '0.819', after: '0.710', delta: '−0.109', model: 'XGBoost', dir: 'down' },
-  { horizon: '28-day mortality', before: '0.893', after: '0.781', delta: '−0.112', model: 'Random Forest', dir: 'down' },
-  { horizon: '3-month mortality', before: '0.919', after: '0.839', delta: '−0.080', model: 'Random Forest', dir: 'down' },
-  { horizon: '6-month readmission', before: '0.648', after: '0.650', delta: '+0.002', model: 'XGBoost', dir: 'up' },
+  { horizon: '6-month mortality (primary)', before: '0.819', after: HF.auroc6m, delta: '−0.109', model: 'XGBoost', dir: 'down' },
+  { horizon: '28-day mortality', before: '0.893', after: HF.auroc28d, delta: '−0.112', model: 'Random Forest', dir: 'down' },
+  { horizon: '3-month mortality', before: '0.919', after: HF.auroc3m, delta: '−0.080', model: 'Random Forest', dir: 'down' },
+  { horizon: '6-month readmission', before: '0.648', after: HF.aurocReadmit, delta: '+0.002', model: 'XGBoost', dir: 'up' },
 ];
 
 // The outcome-label audit. Figures are stated with where they came from so a
@@ -61,10 +62,10 @@ const gcsRows = [
   { outcome: '28-day', model: '+ GCS components', features: '37', auroc: '0.8972', delta: '+0.0138 (0.0090–0.0194)' },
   { outcome: '28-day', model: '+ ICU-stay flag', features: '35', auroc: '0.8915', delta: '+0.0080 (0.0037–0.0125)' },
   { outcome: '28-day', model: '+ ICU flag + GCS', features: '38', auroc: '0.9000', delta: '+0.0166 (0.0119–0.0220)' },
-  { outcome: '6-month', model: 'Expanded baseline', features: '34', auroc: '0.8266', delta: 'Reference' },
-  { outcome: '6-month', model: '+ GCS components', features: '37', auroc: '0.8352', delta: '+0.0086 (0.0054–0.0120)' },
+  { outcome: '6-month', model: 'Expanded baseline', features: '34', auroc: HF.gcsBaseline6m, delta: 'Reference' },
+  { outcome: '6-month', model: '+ GCS components', features: '37', auroc: HF.gcsWith6m, delta: `${HF.gcsDelta6m} (0.0054–0.0120)` },
   { outcome: '6-month', model: '+ ICU-stay flag', features: '35', auroc: '0.8280', delta: '+0.0014 (−0.0012–0.0040)', null: true },
-  { outcome: '6-month', model: '+ ICU flag + GCS', features: '38', auroc: '0.8370', delta: '+0.0104 (0.0073–0.0136)' },
+  { outcome: '6-month', model: '+ ICU flag + GCS', features: '38', auroc: '0.8370', delta: `${HF.gcsDeltaIcuControl} (0.0073–0.0136)` },
   { outcome: 'ICU only, 6-month', model: 'Baseline', features: '34', auroc: '0.8557', delta: 'Reference' },
   { outcome: 'ICU only, 6-month', model: '+ GCS components', features: '37', auroc: '0.8766', delta: '+0.0208 (0.0141–0.0274)', provisional: true },
 ];
@@ -86,8 +87,9 @@ const drivers = [
 const refs = [
   'Zhang et al. (2021). Heart failure clinical records. Scientific Data 8:46. doi:10.1038/s41597-021-00835-9',
   'Goldberger et al. (2000). PhysioBank, PhysioToolkit, and PhysioNet. Circulation 101(23), e215–e220.',
-  'Johnson et al. MIMIC-IV. PhysioNet.',
-  'Lundberg et al. (2020). SHAP. Nature Machine Intelligence.',
+  'Johnson et al. (2023). MIMIC-IV, a freely accessible electronic health record dataset. Scientific Data 10:1. doi:10.1038/s41597-022-01899-x',
+  'Lundberg et al. (2020). From local explanations to global understanding with explainable AI for trees. Nature Machine Intelligence 2, 56–67.',
+  'Pocock et al. (2013). Predicting survival in heart failure: a risk score based on 39,372 patients from 30 studies. European Heart Journal 34(19), 1404–1413. doi:10.1093/eurheartj/ehs337',
 ];
 
 const jumpLinks = [
@@ -96,6 +98,7 @@ const jumpLinks = [
   ['#data', 'Data'],
   ['#audit', 'Audit'],
   ['#results', 'Results'],
+  ['#gcs-ext', 'GCS extension'],
   ['#survival', 'Survival'],
   ['#what-looks-at', 'What the model looks at'],
   ['#external', 'External validation'],
@@ -103,7 +106,6 @@ const jumpLinks = [
   ['#tool', 'Tool'],
   ['#next', 'Next'],
   ['#method', 'Method'],
-  ['#footer', 'Footer'],
 ];
 
 const SITE = 'https://realnik.co.uk';
@@ -144,6 +146,8 @@ const schema = {
   description="MSc dissertation and 2026 extension: leakage-audited heart-failure outcome prediction on 2,008 patients, plus a patient-grouped MIMIC-IV retrain showing GCS components add +0.0138 AUROC at 28 days."
   ogType="article"
   ogImage="/hf-risk/assets/auroc_heatmap.png"
+  ogImageWidth={1123}
+  ogImageHeight={468}
   keywords={[
     'heart failure prediction',
     'heart failure machine learning project',
@@ -181,6 +185,7 @@ const schema = {
           <li><a href="#data">Data</a></li>
           <li><a href="#audit">Audit</a></li>
           <li><a href="#results">Results</a></li>
+          <li><a href="#gcs-ext">GCS extension</a></li>
           <li><a href="#survival">Survival</a></li>
           <li><a href="#what-looks-at">What the model looks at</a></li>
           <li><a href="#external">External validation</a></li>
@@ -188,7 +193,6 @@ const schema = {
           <li><a href="#tool">Tool</a></li>
           <li><a href="#next">Next</a></li>
           <li><a href="#method">Method</a></li>
-          <li><a href="#footer">Footer</a></li>
         </ul>
         <a class="hf-back" href="/projects/">&larr; All projects</a>
       </div>
@@ -204,7 +208,7 @@ const schema = {
           <span aria-hidden="true">/</span>
           <span>2026</span>
         </div>
-        <h1 data-reveal="1">Predicting heart<br />failure outcomes,<br /><em>honestly.</em></h1>
+        <h1 data-reveal="1">Predicting heart failure outcomes, <em>honestly.</em></h1>
         <p class="deck" data-reveal="2">
           Five models, four outcome horizons, 2,008 patients — and a full
           leakage audit that cut the headline AUROC from 0.819 to 0.710
@@ -240,7 +244,7 @@ const schema = {
       <div class="stat-strip" data-reveal>
         {heroStats.map((s, i) => (
           <div class="stat" data-reveal={String(i)}>
-            <p class="k" data-count={s.count}>{s.count}</p>
+            <p class="k" data-count={s.count}>{s.count.toLocaleString('en-GB')}</p>
             <p class="lbl">{s.label}</p>
             <p class="sub">{s.subtitle}</p>
           </div>
@@ -277,11 +281,6 @@ const schema = {
           <p>traditional score benchmark</p>
         </div>
       </div>
-      <p class="why-lede" style="font-size: 13px; color: var(--fg-muted); margin: 24px 0 0; max-width: 68ch;">
-        These scores use a handful of variables and cannot explain individual predictions.
-        This project asks whether machine learning on routine hospital data can do better,
-        and show its reasoning.
-      </p>
     </section>
 
     <!-- ===== the-plan ===== -->
@@ -336,7 +335,7 @@ const schema = {
           </table>
         </div>
         <details class="details-ac">
-          <summary>Details accordion: cohort split</summary>
+          <summary>Details: cohort split and preprocessing</summary>
           <p>
             Train/test split: 1,606 / 402; deaths in train/test per outcome (28d 31/6, 3m 35/7, 6m 46/11);
             11 variables dropped for over 80% missing; 2 near-zero-variance variables dropped;
@@ -400,7 +399,7 @@ const schema = {
       </div>
       <div class="still-checked">
         <p class="block-k">Two discharge variables, discharge destination and discharge department, are still among the 143 features.</p>
-        <p>Their effect has not yet been measured. Strongly recommend running the ablation before launch.</p>
+        <p>Their effect has not yet been measured. An ablation is planned and the result will be reported before any submission.</p>
       </div>
 
       <div class="label-audit">
@@ -524,6 +523,46 @@ const schema = {
         <p><strong>Reading the threshold (6-month mortality, XGBoost):</strong> At the default 0.5 threshold, precision 0.40 (about <strong>14×</strong> the 2.84% base rate), sensitivity 0.18, specificity 0.99.</p>
         <p>At the default threshold the model flags few patients, but those it flags are about 14 times more likely to die than average.</p>
       </div>
+
+      <div class="gcs-ext" id="gcs-ext">
+        <p class="block-k">GCS extension · patient-grouped MIMIC-IV retrain</p>
+        <h3>Do Glasgow Coma Scale components add signal beyond a clinical baseline?</h3>
+        <p class="gcs-lede">
+          Same patient-grouped 80/20 split (seed 17): {HF.holdoutLabel} held-out admissions and {HF.holdoutDeathsLabel} deaths.
+          Each row compares one arm with the 34-feature baseline for the same outcome.
+          The six-month numbers are the exact models that run in the <a href="/hf-risk/tool/">browser tool</a>.
+        </p>
+        <div class="gcs-table-wrap">
+          <table class="gcs-table">
+            <caption>AUROC on the patient-grouped holdout. Changes are paired, with 95% confidence intervals.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Outcome</th>
+                <th scope="col">Model</th>
+                <th scope="col">Features</th>
+                <th scope="col">AUROC</th>
+                <th scope="col">Change vs baseline</th>
+              </tr>
+            </thead>
+            <tbody>
+              {gcsRows.map((r) => (
+                <tr class:list={[{ 'is-null': r.null, 'is-provisional': r.provisional }]}>
+                  <th scope="row">{r.outcome}</th>
+                  <td>{r.model}</td>
+                  <td>{r.features}</td>
+                  <td>{r.auroc}</td>
+                  <td>{r.delta}{r.null ? ' · null' : ''}{r.provisional ? ' · provisional' : ''}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="scope-caveat">
+          The ICU-only row is a severity-selected subgroup and stays descriptive, not a separate claim.
+          At six months, an ICU-stay flag on its own changed nothing measurable, yet GCS still added
+          +0.0104 on top of it.
+        </p>
+      </div>
     </section>
 
     <!-- ===== survival ===== -->
@@ -604,23 +643,23 @@ const schema = {
         id="external-h"
         num="External validation"
         title="Does it work in the US? Not directly, but retrained it does."
-        lede="I tested the Zhang-trained model on 42,990 US heart failure admissions from MIMIC-IV. Only 24 features overlap between the datasets, and US 6-month mortality is 22% versus 2.8% in Zhang. Applied directly, the model scored AUROC 0.600 (95% CI 0.593–0.606): a tight interval, so this is a real failure to transport, not noise. Retrained on US data with the 24 shared features, it reached 0.801."
+        lede={`I tested the Zhang-trained model on ${HF.mimicAdmissionsLabel} US heart failure admissions from MIMIC-IV. Only 24 features overlap between the datasets, and US 6-month mortality is 22% versus 2.8% in Zhang. Applied directly, the model scored AUROC ${HF.transport6m}: a narrow interval, so this is a real failure to transport, not noise. Retrained on US data with the 24 shared features, it reached ${HF.retrain24} — a 24-feature refit, not the 34-feature baseline used in the GCS extension above.`}
       />
       <div class="external-numbers">
         <div class="ext-num">
-          <p class="ext-k">0.600</p>
+          <p class="ext-k">{HF.transport6m}</p>
           <p>Zhang model applied directly</p>
         </div>
         <div class="ext-num">
-          <p class="ext-k">0.801</p>
+          <p class="ext-k">{HF.retrain24}</p>
           <p>Retrained on MIMIC-IV</p>
         </div>
-        <div class="ext-num" style="border-left: 1px solid var(--rule); padding-left 12px;">
-          <p class="ext-k">0.710</p>
+        <div class="ext-num">
+          <p class="ext-k">{HF.auroc6m}</p>
           <p>Audited internal</p>
         </div>
       </div>
-      <figure class="fig" data-reveal data-title="External validation ROC" data-cap="Direct transfer to MIMIC-IV: 28-day 0.524, 6-month 0.599">
+      <figure class="fig" data-reveal data-title="External validation ROC" data-cap={`Direct transfer to MIMIC-IV: 28-day 0.524, 6-month ${HF.transport6m}`}>
         <img src="/hf-risk/assets/external_validation_roc.png"
           alt="ROC curves for direct transfer to MIMIC-IV" width="1428" height="617" loading="lazy" />
         <figcaption class="hover-cap"><span class="plus" aria-hidden="true">+</span> Click to expand</figcaption>
@@ -628,13 +667,13 @@ const schema = {
       <div class="external-compare">
         <div class="ext-row">
           <span class="ext-lbl">28-day</span>
-          <span class="ext-val held">0.781 <em>held-out</em></span>
+          <span class="ext-val held">{HF.auroc28d} <em>held-out</em></span>
           <span class="ext-val transfer">0.524 <em>direct transfer</em></span>
         </div>
         <div class="ext-row">
           <span class="ext-lbl">6-month</span>
-          <span class="ext-val held">0.710 <em>primary</em></span>
-          <span class="ext-val transfer">0.599 <em>conservative, positive</em></span>
+          <span class="ext-val held">{HF.auroc6m} <em>primary</em></span>
+          <span class="ext-val transfer">{HF.transport6m} <em>conservative, positive</em></span>
         </div>
         <p class="ext-note">
           Under true domain shift the AUROC falls substantially. A model trained in one
@@ -671,7 +710,7 @@ const schema = {
           <h4>Decision curve analysis</h4>
           <p>Model vs treat-all vs treat-none, thresholds 1–50%. Model net benefit beats treat-all from about the 2% threshold up.</p>
           <p style="font-size: 11px; color: var(--fg-muted);">
-            From the CSV it appears to be only low thresholds (roughly up to about 10–15%).
+            The gain is concentrated at low thresholds, roughly up to 10–15%.
           </p>
         </div>
       </div>
@@ -704,29 +743,29 @@ const schema = {
       <SectionHeadInline
         id="next-h"
         num="Next"
-        title="What I would do next."
-        lede="Four priority directions for the next phase of this project."
+        title="What comes next."
+        lede="In the order I plan to do it — correction first, then the write-up, then new data."
       />
       <div class="next-cards">
         <div class="next-card">
           <p class="card-k">1</p>
-          <h3>Pull GCS from MIMIC-IV</h3>
-          <p>chartevents items 220739, 223900, 223901, then retrain and run SHAP on US data</p>
+          <h3>Corrected label re-extraction</h3>
+          <p>One extract with <code>hospital_expire_flag</code> and <code>deathtime</code>, old and corrected labels side by side, then rerun the four-rung ladder.</p>
         </div>
         <div class="next-card">
           <p class="card-k">2</p>
-          <h3>Test the discharge-variable question</h3>
-          <p>If not already done in the audit section, run the ablation and report the result</p>
+          <h3>Discharge-variable ablation</h3>
+          <p>Test whether discharge destination and department add signal, and report the change before any submission.</p>
         </div>
         <div class="next-card">
           <p class="card-k">3</p>
-          <h3>Prospective and UK validation</h3>
-          <p>NHS data, plus social determinants for readmission</p>
+          <h3>Manuscript and peer review</h3>
+          <p>Write up the MIMIC-IV transport and GCS extension, post a preprint, then submit for journal peer review.</p>
         </div>
         <div class="next-card">
           <p class="card-k">4</p>
-          <h3>Medicines optimisation</h3>
-          <p>Use the medication records (already in the project) to see whether treatment adds signal</p>
+          <h3>Prospective and UK validation</h3>
+          <p>NHS data, plus social determinants for readmission, and the medication records already in the project.</p>
         </div>
       </div>
     </section>
@@ -736,34 +775,34 @@ const schema = {
       <SectionHeadInline
         id="method-h"
         num="Method"
-        title="Methods and reproducibility (collapsed, closed by default)"
+        title="Methods and reproducibility"
         lede="Data and cohorts · Preprocessing (drops, encoding, 3-tier imputation, MICE, feature engineering) · Models (LR, DT, RF, XGBoost, LightGBM; stratified 5-fold CV; SMOTE inside folds) · Survival (Kaplan-Meier, Cox, RSF) · Explainability (TreeSHAP) · External validation design · Reproducibility (143 features, random_state 17, repo link, nine scripts in run order 01_eda.py … 07_external_validation.py)."
       />
-      <details class="method-details" open="false">
+      <details class="method-details">
         <summary>Data and cohorts</summary>
-        <p>Zhang cohort: 2,008 heart-failure patients from Sichuan, China, 2016–2019. MIMIC-IV: 42,990 heart-failure admissions. Patient-grouped 80/20 split on subject_id with seed 17.</p>
+        <p>Zhang cohort: {HF.zhangPatientsLabel} heart-failure patients from Sichuan, China, 2016–2019. MIMIC-IV: {HF.mimicAdmissionsLabel} heart-failure admissions. Patient-grouped 80/20 split on subject_id with seed 17.</p>
       </details>
-      <details class="method-details" open="false">
+      <details class="method-details">
         <summary>Preprocessing</summary>
         <p>Dropped 11 unnamed/id columns, 2 near-zero-variance variables. Three-tier imputation: median under 10% missing, MICE 10–80%, remaining filled with training-set median. SMOTE only inside CV training folds.</p>
       </details>
-      <details class="method-details" open="false">
+      <details class="method-details">
         <summary>Models</summary>
         <p>Five models: Logistic Regression, Decision Tree, Random Forest, XGBoost, LightGBM. Stratified 5-fold CV grouped on subject_id. SMOTE only inside training folds. Final model selection based on test AUROC.</p>
       </details>
-      <details class="method-details" open="false">
+      <details class="method-details">
         <summary>Survival</summary>
         <p>Kaplan-Meier curves, Cox proportional hazards model, Random Survival Forest. C-index reported for both.</p>
       </details>
-      <details class="method-details" open="false">
+      <details class="method-details">
         <summary>Explainability</summary>
         <p>TreeSHAP for global and per-patient explanations. SHAP summary bar and beeswarm plots.</p>
       </details>
-      <details class="method-details" open="false">
+      <details class="method-details">
         <summary>External validation</summary>
         <p>Zhang models transported to MIMIC-IV with 24 shared features. AUROC reported for direct transfer and after retraining.</p>
       </details>
-      <details class="method-details" open="false">
+      <details class="method-details">
         <summary>Reproducibility</summary>
         <p>Repo: github.com/Nik85-png/hf-risk-heart-failure-ml. Nine scripts in run order: 01_eda.py … 07_external_validation.py. random_state 17 for all splits.</p>
       </details>
@@ -929,8 +968,11 @@ const schema = {
     .hf-nav-inner { display: flex; align-items: center; gap: clamp(16px, 3vw, 40px); padding-block: 10px; }
     .hf-brand { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-size: 13px; font-weight: 600; text-decoration: none; letter-spacing: 0.06em; }
     .hf-brand .mark { width: 22px; height: 22px; display: grid; place-items: center; background: var(--fg); color: var(--bg); border-radius: 4px; font-size: 11px; }
-    .hf-links { display: flex; flex-wrap: wrap; gap: clamp(12px, 2vw, 24px); list-style: none; margin: 0; padding: 0; flex: 1; }
-    .hf-links a { font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg-muted); text-decoration: none; }
+    .hf section[id] { scroll-margin-top: 128px; }
+    .hf-links { display: flex; flex-wrap: nowrap; gap: clamp(12px, 1.8vw, 22px); list-style: none; margin: 0; padding: 4px 0; flex: 1; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
+    .hf-links::-webkit-scrollbar { display: none; }
+    .hf-links li { flex: none; }
+    .hf-links a { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-muted); text-decoration: none; white-space: nowrap; }
     .hf-links a:hover { color: var(--fg); }
     .hf-back { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fg-muted); text-decoration: none; white-space: nowrap; }
     .hf-back:hover { color: var(--fg); }
@@ -939,14 +981,19 @@ const schema = {
     /* ---- hero ---- */
     .hero { display: grid; grid-template-columns: 1.6fr 1fr; gap: clamp(32px, 5vw, 80px); padding-block: clamp(56px, 8vw, 110px) clamp(32px, 4vw, 56px); align-items: start; }
     .eyebrow-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--fg-muted); margin-bottom: 28px; }
-    .hero h1 { font-size: clamp(40px, 6.4vw, 88px); margin-bottom: 0.4em; }
+    .hero h1 { font-size: clamp(34px, 4.8vw, 64px); line-height: 1.04; margin-bottom: 0.45em; }
     .hero h1 em { font-style: italic; font-weight: 400; color: var(--fg-muted); }
     .deck { max-width: 56ch; font-size: clamp(14px, 1.3vw, 17px); color: var(--fg-muted); }
     .hero-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 32px; margin: 36px 0 0; padding-top: 22px; border-top: 1px solid var(--rule-soft); }
     .hero-meta div { margin: 0; }
     .hero-meta dt { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--fg-muted); margin-bottom: 4px; }
     .hero-meta dd { margin: 0; font-size: 13.5px; }
-    .hero-aside { position: sticky; top: 130px; border: 1px solid var(--rule); border-radius: 6px; background: var(--card); padding: clamp(20px, 2.4vw, 30px); display: flex; flex-direction: column; gap: 14px; }
+    .hero-aside { position: sticky; top: 130px; border: 1px solid var(--rule); border-radius: 8px; background: var(--card); padding: clamp(20px, 2.4vw, 28px); display: flex; flex-direction: column; gap: 14px; }
+    .aside-k { font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--fg-muted); margin: 0; }
+    .aside-spec { list-style: none; margin: 0 0 6px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+    .aside-spec a { display: block; padding: 5px 0; font-size: 12px; color: var(--fg-muted); text-decoration: none; border-bottom: 1px solid transparent; transition: color 200ms var(--ease-out), border-color 200ms var(--ease-out); }
+    .aside-spec a:hover { color: var(--fg); border-color: var(--rule); }
+    .hero-aside .btn { justify-content: center; }
     @media (max-width: 960px) { .hero { grid-template-columns: 1fr; } .hero-aside { position: static; } }
 
     /* ---- section heads inside HF page ---- */
@@ -1197,5 +1244,13 @@ const schema = {
     @media (max-width: 720px) { .correction { grid-template-columns: 1fr; } }
     .correction-k { font-family: var(--font-display); font-size: 15px; margin: 0; }
     .correction p:last-child { font-size: 13.2px; color: var(--fg-muted); margin: 0; }
+
+    /* ---- GCS extension table ---- */
+    .gcs-ext { margin-top: clamp(32px, 4vw, 56px); padding-top: clamp(24px, 3vw, 36px); border-top: 1px solid var(--rule); }
+    .gcs-ext h3 { font-size: clamp(21px, 2.4vw, 30px); margin: 0 0 12px; max-width: 26ch; }
+    .gcs-lede { font-size: 13.5px; color: var(--fg-muted); max-width: 72ch; margin: 0 0 18px; }
+    .gcs-lede a { color: var(--fg); }
+    .gcs-table .is-null td, .gcs-table .is-null th { color: var(--fg-muted); }
+    .gcs-table .is-provisional td, .gcs-table .is-provisional th { font-style: italic; }
   </style>
 </Layout>

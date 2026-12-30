@@ -3,16 +3,17 @@ import Layout from '../components/Layout.astro';
 import ProjectShowcase from '../components/ProjectShowcase.astro';
 import SectionHead from '../components/SectionHead.astro';
 import Tag from '../components/Tag.astro';
+import { HF, CARDS } from '../data/research-metrics.mjs';
 
 const email = 'prajapatinick85@gmail.com';
 const SITE = 'https://realnik.co.uk';
 
 // --- Key numbers (drives the hero stat strip) -------------------------------
 const stats = [
-  { value: '2,008', count: 2008, label: 'Heart-failure patients', sub: 'HF-RISK cohort, Zhang / PhysioNet' },
-  { value: '0.710', count: 0.71, decimals: 3, label: 'AUROC at 6 months', sub: 'After the leakage audit' },
-  { value: '42,990', count: 42990, label: 'MIMIC-IV admissions', sub: 'External transport check' },
-  { value: '845', count: 845, label: 'Card-sorting trials', sub: '714 usable after cleaning' },
+  { value: HF.zhangPatientsLabel, count: HF.zhangPatients, label: 'Heart-failure patients', sub: 'HF-RISK cohort, Zhang / PhysioNet' },
+  { value: HF.auroc6m, count: 0.71, decimals: 3, label: 'AUROC at 6 months', sub: 'After the leakage audit' },
+  { value: HF.mimicAdmissionsLabel, count: HF.mimicAdmissions, label: 'MIMIC-IV admissions', sub: 'External transport check' },
+  { value: String(CARDS.trials), count: CARDS.trials, label: 'Card-sorting trials', sub: `${CARDS.usable} usable after cleaning` },
 ];
 
 // --- Achievements -----------------------------------------------------------
@@ -76,12 +77,12 @@ const projects = [
     index: '01',
     eyebrow: 'Heart-failure ML · MSc Dissertation · 2026',
     title: 'HF-RISK — Predicting Heart Failure Outcomes with Machine Learning',
-    lede: 'Five models, four outcome horizons, 2,008 patients — and a leakage audit that cut the headline AUROC from 0.819 to 0.710 before I believed a single digit of it. Then a patient-grouped retrain inside MIMIC-IV tested the GCS signal properly.',
+    lede: `Five models, four outcome horizons, ${HF.zhangPatientsLabel} patients — and a leakage audit that cut the headline AUROC from 0.819 to ${HF.auroc6m} before I believed a single digit of it. Then a patient-grouped retrain inside MIMIC-IV tested the GCS signal properly.`,
     facts: [
-      { k: 'Primary result', v: '0.710 AUROC · 6-month mortality' },
-      { k: 'Short horizons', v: '0.781 / 0.839 AUROC' },
-      { k: 'GCS extension', v: '+0.0138 AUROC · MIMIC-IV' },
-      { k: 'External set', v: '42,990 MIMIC-IV admissions' },
+      { k: 'Primary result', v: `${HF.auroc6m} AUROC · 6-month mortality` },
+      { k: 'Short horizons', v: `${HF.auroc28d} / ${HF.auroc3m} AUROC` },
+      { k: 'GCS extension', v: `${HF.gcsDelta28d} AUROC · MIMIC-IV` },
+      { k: 'Status', v: 'Manuscript planned' },
     ],
     tags: ['Python', 'XGBoost', 'Random Forest', 'SHAP', 'MIMIC-IV', 'Survival analysis'],
     href: '/hf-risk/',
@@ -97,13 +98,13 @@ const projects = [
   {
     index: '02',
     eyebrow: 'Behavioural psychology · London Met · 2026',
-    title: 'Interactive Card Sorting — Spatial Organization & Cognitive Strategy',
-    lede: 'Given playing cards — and sometimes blanks — on an 8×8 board, how do people organise what matters? 845 recorded trials show that organisation beats raw effort, and blank cards act as scaffolding.',
+    title: 'Interactive Card Sorting — Spatial Organisation & Cognitive Strategy',
+    lede: `Given playing cards — and sometimes blanks — on an 8×8 board, how do people organise what matters? ${CARDS.trials} recorded trials show that organisation beats raw effort, and blank cards act as scaffolding.`,
     facts: [
-      { k: 'Trials recorded', v: '845 · 714 usable' },
+      { k: 'Trials recorded', v: `${CARDS.trials} · ${CARDS.usable} usable` },
       { k: 'Analysis views', v: '9 interactive modes' },
       { k: 'Key finding', v: 'Organisation > time on task' },
-      { k: 'Blank cards', v: 'Used as scaffolding' },
+      { k: 'Status', v: 'Active · under review' },
     ],
     tags: ['Python', 'Behavioural analysis', 'Plotly', 'Interactive viewer'],
     href: '/cards-analysis/',
@@ -115,7 +116,7 @@ const projects = [
 
 // --- Quick links to the rest of the site ------------------------------------
 const explore = [
-  { title: 'Projects', body: 'Two finished pieces of work, both documented end to end — including what did not survive scrutiny.', href: '/projects/', cta: 'See all projects' },
+  { title: 'Projects', body: 'Two projects documented end to end — a finished dissertation and an active behavioural study — including what did not survive scrutiny.', href: '/projects/', cta: 'See all projects' },
   { title: 'HF-RISK case study', body: 'The leakage audit (0.819 → 0.710), the Oct 2026 GCS extension (+0.0138 AUROC), holdout calibration (ECE 0.0112) and the MIMIC-IV transport check — in full.', href: '/hf-risk/', cta: 'Read HF-RISK' },
   { title: 'Card Lab', body: 'The live 8×8 card-sorting explorer: nine analysis modes and move-by-move replay.', href: '/cards-analysis/', cta: 'Open Card Lab' },
   { title: 'About · CV', body: 'Full work history, education, skills and the downloadable CV as a PDF.', href: '/info/', cta: 'Read about me' },
@@ -150,7 +151,7 @@ const faqs = [
   },
   {
     q: 'What is the card sorting project about?',
-    a: 'It is a behavioural psychology study of spatial organisation and cognitive strategy. Participants arranged playing cards — including blank cards — on an 8×8 board, and I analysed 845 recorded trials (714 usable) to see how people organise what matters while solving a task.',
+    a: 'It is a behavioural psychology study of spatial organisation and cognitive strategy. Participants arranged playing cards — including blank cards — on an 8×8 board, and I analysed 845 recorded trials (714 usable) to see how people organise what matters while solving a task. The study is still active and its analysis is under review before publication.',
   },
   {
     q: 'What did the card sorting analysis find?',
@@ -218,7 +219,7 @@ const hfRiskSchema = {
 const cardSortingSchema = {
   '@type': 'CreativeWork',
   '@id': `${SITE}/cards-analysis/#work`,
-  name: 'Interactive Card Sorting — Spatial Organization & Cognitive Strategy',
+  name: 'Interactive Card Sorting — Spatial Organisation & Cognitive Strategy',
   description:
     'A behavioural psychology data project analysing 845 recorded card-sorting trials on an 8×8 board, with a nine-view interactive viewer showing that spatial organisation predicts completion better than time on task and that blank cards act as scaffolding.',
   url: `${SITE}/cards-analysis/`,
@@ -337,7 +338,7 @@ const itemListSchema = {
     <div class="stat-strip" role="list">
       {stats.map((s, i) => (
         <div class="stat" role="listitem" data-reveal={String(Math.min(i, 4))}>
-          <p class="k" data-count={s.count} data-decimals={s.decimals ?? 0}>0</p>
+          <p class="k" data-count={s.count} data-decimals={s.decimals ?? 0}>{s.value}</p>
           <p class="lbl">{s.label}</p>
           <p class="sub">{s.sub}</p>
         </div>
@@ -393,7 +394,7 @@ const itemListSchema = {
       id="work-h"
       num="Featured work"
       title="Two projects, <em>one standard.</em>"
-      lede="Both finished, both documented end to end — including the parts that didn't work."
+      lede="One finished dissertation and one active study — both documented end to end, including the parts that didn't work."
     />
 
     <div class="showcase-list">
@@ -522,7 +523,7 @@ const itemListSchema = {
         </a>
       </div>
 
-      <form class="contact-form" data-reveal="3" data-endpoint="/api/contact" novalidate>
+      <form class="contact-form" data-reveal="3" data-endpoint="/api/contact" action="/api/contact" method="post" novalidate>
         <div class="form-fields">
           <label>
             <span>Name</span>

@@ -4,6 +4,7 @@ import PDFDocument from 'pdfkit';
 import { createWriteStream, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { HF, CARDS } from '../src/data/research-metrics.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUT = join(__dirname, '../public/cv/nikunj-prajapati-cv.pdf');
@@ -105,7 +106,7 @@ section('Profile');
 need(60);
 doc.font('Helvetica').fontSize(9.5).fillColor(INK);
 doc.text(
-  'MSc Data Analytics (London Metropolitan University, July 2026) moving from mathematics and education into clinical and behavioural analytics. Dissertation work on leakage-audited heart-failure outcome prediction (2,008 patients, 143 predictors) plus a patient-grouped MIMIC-IV retrain showing GCS components add +0.0138 AUROC at 28 days, and an 845-trial behavioural card-sorting analysis with an interactive viewer. Day-to-day experience in care-record compliance, log validation and audit readiness. Available now for graduate data-analytics roles in London.',
+  `MSc Data Analytics (London Metropolitan University, July 2026) moving from mathematics and education into clinical and behavioural analytics. Dissertation work on leakage-audited heart-failure outcome prediction (${HF.zhangPatientsLabel} patients, ${HF.predictors} predictors) plus a patient-grouped MIMIC-IV retrain showing GCS components add ${HF.gcsDelta28d} AUROC at 28 days, and an ${CARDS.trials}-trial behavioural card-sorting analysis with an interactive viewer. Day-to-day experience in care-record compliance, log validation and audit readiness. Available now for graduate data-analytics roles in London.`,
   ML,
   y,
   { width: CW, lineGap: 3, align: 'justify' }
@@ -132,7 +133,7 @@ entry('Nov 2025 – May 2026', 'AI Response Evaluator', 'TMX China', [
   'Systematised recurring failure patterns and fed them back to the model team.',
 ]);
 entry('Oct 2025 – present', 'Card-Sorting Analysis Intern (under Dr. Subeksha Shrestha, Module Leader)', 'London Metropolitan University', [
-  'Cleaned and analysed 845 recorded trials of spatial card sorting (714 usable after validation).',
+  `Cleaned and analysed ${CARDS.trials} recorded trials of spatial card sorting (${CARDS.usable} usable after validation).`,
   'Built an interactive analysis viewer: nine views including retry tracing, progression and recovery.',
 ]);
 entry('May 2025 – Apr 2026', 'Administration', 'PHC Home Care', [
@@ -146,21 +147,22 @@ entry('Aug 2025', 'Community Volunteer', 'Metropolitan Police', [
 
 // ================= PROJECTS =================
 section('Selected Projects');
-entry('Feb – Mar 2025',  'HF-RISK — Predicting Heart Failure Outcomes with Machine Learning',
+entry('Feb – Mar 2026',  'HF-RISK — Predicting Heart Failure Outcomes with Machine Learning',
   'MSc Dissertation + 2026 extension',
   [
-    '2,008 Zhang/PhysioNet heart-failure records; 143 final predictors after a full leakage audit.',
-    'Five models, four horizons: Random Forest 0.781 (28-day) and 0.839 (3-month); XGBoost 0.710 (6-month mortality) and 0.650 (6-month readmission).',
-    'Leakage audit cut the headline 6-month AUROC from 0.819 to 0.710 by removing discharge-day and outcome-proxy features.',
-    'Direct transfer to MIMIC-IV (42,990 admissions): 0.599 at six months — a transportability check, not a clinical claim.',
-    '2026 extension: patient-grouped retrain inside MIMIC-IV (18,890 patients) — GCS components add +0.0138 AUROC at 28 days and +0.0086 at six months, and still +0.0104 on top of an independent ICU-stay control.',
+    `${HF.zhangPatientsLabel} Zhang/PhysioNet heart-failure records; ${HF.predictors} final predictors after a full leakage audit.`,
+    `Five models, four horizons: Random Forest ${HF.auroc28d} (28-day) and ${HF.auroc3m} (3-month); XGBoost ${HF.auroc6m} (6-month mortality) and ${HF.aurocReadmit} (6-month readmission).`,
+    `Leakage audit cut the headline 6-month AUROC from 0.819 to ${HF.auroc6m} by removing discharge-day and outcome-proxy features.`,
+    `Direct transfer to MIMIC-IV (${HF.mimicAdmissionsLabel} admissions): ${HF.transport6m} at six months — a transportability check, not a clinical claim.`,
+    `2026 extension: patient-grouped retrain inside MIMIC-IV (${HF.mimicPatientsLabel} patients) — GCS components add ${HF.gcsDelta28d} AUROC at 28 days and ${HF.gcsDelta6m} at six months, and still ${HF.gcsDeltaIcuControl} on top of an independent ICU-stay control.`,
     'GCS left missing where it was never charted (72% of admissions) rather than imputed as a normal score; SHAP maps a cardiorenal axis.',
   ]
 );
-entry('Oct 2025 – present', 'Interactive Card Sorting — Spatial Organization & Cognitive Strategy', 'Behavioural Analysis', [
-  '845 recorded trials (714 usable) of arranging KQJ blank cards on an 8×8 board.',
+entry('Oct 2025 – present', 'Interactive Card Sorting — Spatial Organisation & Cognitive Strategy', 'Behavioural Analysis', [
+  `${CARDS.trials} recorded trials (${CARDS.usable} usable) of arranging KQJ blank cards on an 8×8 board.`,
   'Finding: organisation beats raw effort; blank cards act as scaffolding; recovery is uncommon but informative.',
   'Vanilla JavaScript + Plotly interactive viewer with nine analysis modes and a trial picker.',
+  'Active study: the analysis is under review before publication.',
 ]);
 
 // ================= SKILLS =================

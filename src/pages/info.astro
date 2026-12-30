@@ -1,12 +1,13 @@
 ---
 import Layout from '../components/Layout.astro';
 import SectionHead from '../components/SectionHead.astro';
+import { HF, CARDS } from '../data/research-metrics.mjs';
 
 const email = 'prajapatinick85@gmail.com';
 
 const timeline = [
   {
-    date: 'Apr 2026 —',
+    date: 'Apr 2026 – present',
     title: 'Customer Service Manager — Ladbrokes / Entain, Harrow',
     body: 'Leading the floor: shift rota, complaint resolution, and coaching a team on service standards under Gala Coral Group brand guidelines.',
     metric: 'Leadership',
@@ -20,8 +21,8 @@ const timeline = [
   {
     date: 'Oct 2025 – present',
     title: 'Card-sorting analysis — internship under Dr. Subeksha Shrestha',
-    body: 'Behavioural data internship (London Met module): cleaned and analysed 845 recorded trials of spatial card-sorting; built the interactive analysis viewer.',
-    metric: '845 trials',
+    body: `Behavioural data internship (London Met module): cleaned and analysed ${CARDS.trials} recorded trials of spatial card-sorting; built the interactive analysis viewer. The study is still active and the analysis is under review before publication.`,
+    metric: 'Active study',
   },
   {
     date: 'Sep 2025 – Jul 2026',
@@ -44,7 +45,7 @@ const timeline = [
   {
     date: 'Feb – Mar 2026',
     title: 'HF-RISK dissertation — heart failure outcome prediction',
-    body: 'Four horizons (28-day, 3-month, 6-month mortality; 6-month readmission) on 2,008 Zhang/PhysioNet patients, reduced to 143 predictors by a full leakage audit. XGBoost: 0.710 AUROC internal at six months; 0.599 on MIMIC-IV without retraining. Random Forest wins the short horizons (0.781 / 0.839). Current as of the Oct 2026 extension: a patient-grouped MIMIC-IV retrain showed GCS components add +0.0138 AUROC at 28 days beyond a 34-feature baseline, and still add +0.0104 on top of an ICU-stay control. The on-site tool runs that retrained pair of models in the browser.',
+    body: `Four horizons (28-day, 3-month, 6-month mortality; 6-month readmission) on ${HF.zhangPatientsLabel} Zhang/PhysioNet patients, reduced to ${HF.predictors} predictors by a full leakage audit. XGBoost: ${HF.auroc6m} AUROC internal at six months; ${HF.transport6m} on MIMIC-IV without retraining. Random Forest wins the short horizons (${HF.auroc28d} / ${HF.auroc3m}). Current as of the Oct 2026 extension: a patient-grouped MIMIC-IV retrain showed GCS components add ${HF.gcsDelta28d} AUROC at 28 days beyond a 34-feature baseline, and still add ${HF.gcsDeltaIcuControl} on top of an ICU-stay control. The on-site tool runs that retrained pair of models in the browser. A manuscript is planned for a preprint ahead of peer review.`,
     metric: '+0.0138 AUROC',
   },
   {
@@ -115,7 +116,7 @@ const schema = {
     <div class="bio-main" data-reveal>
       <p class="eyebrow">About · Curriculum Vitae</p>
       <h1>
-        Data Analytics Postgraduate, <em>service manager,</em><br />
+        Data Analytics Postgraduate, <em>service manager,</em>
         behavioural data explorer.
       </h1>
       <p class="lede">
@@ -129,8 +130,8 @@ const schema = {
       </p>
       <p class="lede">
         My dissertation — HF-RISK — audits leakage in heart-failure
-        outcome prediction and still lands at 0.710 AUROC internally.
-        My behavioural work turns 845 messy human trials into a
+        outcome prediction and still lands at {HF.auroc6m} AUROC internally.
+        My behavioural work turns {CARDS.trials} messy human trials into a
         readable signal. Both share one rule: honest numbers only.
       </p>
       <div class="bio-cta">
@@ -141,18 +142,19 @@ const schema = {
       </div>
     </div>
 
-    <aside class="portrait" data-reveal="1" aria-label="Portrait placeholder — Nikunj Prajapati, London 2026">
-      <div class="portrait-frame">
-        <div class="portrait-top">
-          <span>NP · 2026</span>
-          <span>London</span>
-        </div>
-        <p class="portrait-mono">Nikunj<br />Prajapati.</p>
-        <div class="portrait-tail">
-          <span>MSc · Data Analytics</span>
-          <span>he/him</span>
-        </div>
-      </div>
+    <aside class="portrait" data-reveal="1">
+      <figure class="portrait-frame">
+        <img
+          src="/images/nikunj-profile.jpg"
+          alt="Portrait of Nikunj Prajapati, data analytics postgraduate in London"
+          width="880"
+          height="1168"
+        />
+        <figcaption class="portrait-tail">
+          <span>Nikunj Prajapati · London</span>
+          <span>MSc · 2026</span>
+        </figcaption>
+      </figure>
     </aside>
   </header>
 
@@ -316,6 +318,8 @@ const schema = {
         class="contact-form"
         data-reveal="1"
         data-endpoint="/api/contact"
+        action="/api/contact"
+        method="post"
         novalidate
       >
         <div class="form-fields">
@@ -387,31 +391,30 @@ const schema = {
   }
 
   .portrait-frame {
-    aspect-ratio: 3 / 4;
+    margin: 0;
     border: 1px solid var(--rule);
-    border-radius: 6px;
+    border-radius: 8px;
     background: var(--card);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: clamp(18px, 2vw, 28px);
+    overflow: hidden;
   }
 
-  .portrait-top,
+  .portrait-frame img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+  }
+
   .portrait-tail {
     display: flex;
     justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--rule-soft);
     font-size: 10.5px;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--fg-muted);
-  }
-
-  .portrait-mono {
-    font-family: var(--font-display);
-    font-size: clamp(24px, 3vw, 36px);
-    margin: 0;
-    line-height: 1.15;
   }
 
   .k-small {
